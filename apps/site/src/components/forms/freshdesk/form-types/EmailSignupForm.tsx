@@ -1,5 +1,5 @@
 import Button from '@bdc/ui-react/button/Button';
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { FieldError } from 'react-hook-form';
 import { useForm } from 'react-hook-form';
 import { getRecaptchaToken } from '../../../../util/recaptcha/getRecaptchaToken';
@@ -18,6 +18,31 @@ interface Props {
 
 type FormStatus = 'idle' | 'submitting' | 'success' | 'warning' | 'error';
 
+const EMAIL_SIGNUP_PREFILL_FIELDS = new Set(['name', 'email']);
+
+export function getEmailSignupPrefillValuesFromSearch(
+  search: string,
+): Record<string, string> {
+  const params = new URLSearchParams(search);
+  const prefillValues: Record<string, string> = {};
+
+  for (const [name, rawValue] of params.entries()) {
+    if (!EMAIL_SIGNUP_PREFILL_FIELDS.has(name)) {
+      continue;
+    }
+
+    const trimmedValue = rawValue.trim();
+
+    if (trimmedValue === '') {
+      continue;
+    }
+
+    prefillValues[name] = trimmedValue;
+  }
+
+  return prefillValues;
+}
+
 export default function EmailSignupForm({
   submitUrl,
   recaptchaSiteKey,
@@ -30,6 +55,7 @@ export default function EmailSignupForm({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const confirmationRef = useRef<HTMLOutputElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
+  const hasAppliedPrefillRef = useRef(false);
   const nameId = useId();
   const emailId = useId();
   const defaultErrorMessage = formMessages.emailSignup.submitError;
@@ -47,6 +73,24 @@ export default function EmailSignupForm({
     mode: 'onSubmit',
     reValidateMode: 'onChange',
   });
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || hasAppliedPrefillRef.current) {
+      return;
+    }
+
+    hasAppliedPrefillRef.current = true;
+
+    const prefillValues = getEmailSignupPrefillValuesFromSearch(
+      window.location.search,
+    );
+
+    if (Object.keys(prefillValues).length === 0) {
+      return;
+    }
+
+    reset(prefillValues);
+  }, [reset]);
 
   const getDisplayErrorMessage = (message?: unknown) => {
     if (errorMessage) {
