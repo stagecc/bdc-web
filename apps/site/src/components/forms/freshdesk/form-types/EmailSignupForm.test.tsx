@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import EmailSignupForm, {
+  getEmailSignupPrefillResultFromSearch,
   getEmailSignupPrefillValuesFromSearch,
 } from './EmailSignupForm';
 
@@ -29,6 +30,34 @@ describe('getEmailSignupPrefillValuesFromSearch', () => {
   });
 });
 
+describe('getEmailSignupPrefillResultFromSearch', () => {
+  it('keeps name prefill but skips invalid email and reports a warning state', () => {
+    expect(
+      getEmailSignupPrefillResultFromSearch(
+        '?name=Jane%20Doe&email=not-an-email',
+      ),
+    ).toEqual({
+      prefillValues: {
+        name: 'Jane Doe',
+      },
+      hasInvalidEmailPrefill: true,
+    });
+  });
+
+  it('treats the last repeated email value as authoritative', () => {
+    expect(
+      getEmailSignupPrefillResultFromSearch(
+        '?email=not-an-email&email=jane@example.com',
+      ),
+    ).toEqual({
+      prefillValues: {
+        email: 'jane@example.com',
+      },
+      hasInvalidEmailPrefill: false,
+    });
+  });
+});
+
 describe('EmailSignupForm', () => {
   afterEach(() => {
     window.history.replaceState({}, '', originalUrl);
@@ -52,5 +81,31 @@ describe('EmailSignupForm', () => {
       expect(screen.getByLabelText('Name')).toHaveValue('Jane Doe');
       expect(screen.getByLabelText('Email *')).toHaveValue('jane@example.com');
     });
+  });
+
+  it('shows a warning and leaves email blank when the prefilled email is invalid', async () => {
+    window.history.replaceState(
+      {},
+      '',
+      '/stay-connected?name=Jane%20Doe&email=not-an-email',
+    );
+
+    render(
+      <EmailSignupForm
+        submitUrl="https://example.com/join"
+        recaptchaSiteKey="site-key"
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('Name')).toHaveValue('Jane Doe');
+      expect(screen.getByLabelText('Email *')).toHaveValue('');
+    });
+
+    expect(
+      screen.getByText(
+        "The email in this link wasn't valid, so it wasn't prefilled. Please enter your email address manually.",
+      ),
+    ).toBeInTheDocument();
   });
 });

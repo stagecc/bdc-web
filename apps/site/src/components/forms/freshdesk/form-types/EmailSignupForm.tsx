@@ -19,12 +19,21 @@ interface Props {
 type FormStatus = 'idle' | 'submitting' | 'success' | 'warning' | 'error';
 
 const EMAIL_SIGNUP_PREFILL_FIELDS = new Set(['name', 'email']);
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const INVALID_EMAIL_PREFILL_MESSAGE =
+  "The email in this link wasn't valid, so it wasn't prefilled. Please enter your email address manually.";
 
-export function getEmailSignupPrefillValuesFromSearch(
+interface EmailSignupPrefillResult {
+  prefillValues: Record<string, string>;
+  hasInvalidEmailPrefill: boolean;
+}
+
+export function getEmailSignupPrefillResultFromSearch(
   search: string,
-): Record<string, string> {
+): EmailSignupPrefillResult {
   const params = new URLSearchParams(search);
   const prefillValues: Record<string, string> = {};
+  let hasInvalidEmailPrefill = false;
 
   for (const [name, rawValue] of params.entries()) {
     if (!EMAIL_SIGNUP_PREFILL_FIELDS.has(name)) {
@@ -37,10 +46,31 @@ export function getEmailSignupPrefillValuesFromSearch(
       continue;
     }
 
+    if (name === 'email') {
+      if (EMAIL_PATTERN.test(trimmedValue)) {
+        prefillValues.email = trimmedValue;
+        hasInvalidEmailPrefill = false;
+      } else {
+        delete prefillValues.email;
+        hasInvalidEmailPrefill = true;
+      }
+
+      continue;
+    }
+
     prefillValues[name] = trimmedValue;
   }
 
-  return prefillValues;
+  return {
+    prefillValues,
+    hasInvalidEmailPrefill,
+  };
+}
+
+export function getEmailSignupPrefillValuesFromSearch(
+  search: string,
+): Record<string, string> {
+  return getEmailSignupPrefillResultFromSearch(search).prefillValues;
 }
 
 export default function EmailSignupForm({
@@ -52,6 +82,7 @@ export default function EmailSignupForm({
   alreadyExistsMessage,
 }: Props) {
   const [status, setStatus] = useState<FormStatus>('idle');
+  const [prefillWarning, setPrefillWarning] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const confirmationRef = useRef<HTMLOutputElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
@@ -81,9 +112,12 @@ export default function EmailSignupForm({
 
     hasAppliedPrefillRef.current = true;
 
-    const prefillValues = getEmailSignupPrefillValuesFromSearch(
-      window.location.search,
-    );
+    const { prefillValues, hasInvalidEmailPrefill } =
+      getEmailSignupPrefillResultFromSearch(window.location.search);
+
+    if (hasInvalidEmailPrefill) {
+      setPrefillWarning(INVALID_EMAIL_PREFILL_MESSAGE);
+    }
 
     if (Object.keys(prefillValues).length === 0) {
       return;
@@ -111,6 +145,7 @@ export default function EmailSignupForm({
     }
 
     setStatus('submitting');
+    setPrefillWarning(null);
     setSubmitError(null);
 
     const name = String(values.name ?? '').trim();
@@ -205,6 +240,17 @@ export default function EmailSignupForm({
         Subscribe to receive monthly BDC newsletters and other announcements.
       </p>
 
+      {prefillWarning && (
+        <div
+          className="usa-alert usa-alert--warning margin-bottom-2"
+          role="alert"
+        >
+          <div className="usa-alert__body">
+            <p className="usa-alert__text">{prefillWarning}</p>
+          </div>
+        </div>
+      )}
+
       {(status === 'error' || status === 'warning') && submitError && (
         <div
           ref={errorRef}
@@ -246,7 +292,7 @@ export default function EmailSignupForm({
               register={register('email', {
                 required: fieldErrors.email.required,
                 pattern: {
-                  value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                  value: EMAIL_PATTERN,
                   message: fieldErrors.email.pattern,
                 },
               })}
