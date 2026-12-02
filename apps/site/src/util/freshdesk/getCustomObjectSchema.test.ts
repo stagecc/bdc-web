@@ -54,6 +54,23 @@ describe('getCustomObjectSchema — filtering', () => {
     expect(result.fields.map((f) => f.name)).toEqual(['title', 'journal']);
   });
 
+  it('returns Freshdesk title and description metadata', async () => {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        id: 1001,
+        name: 'contact_bdc',
+        title: 'Contact BDC',
+        description: 'Send a request to the BDC team.',
+        fields: [makeField({ name: 'title' })],
+      }),
+    });
+
+    const result = await getCustomObjectSchema('1001');
+    expect(result.fdTitle).toBe('Contact BDC');
+    expect(result.fdDescription).toBe('Send a request to the BDC team.');
+  });
+
   it('excludes PRIMARY fields from renderable fields and preserves the primary field name', async () => {
     mockSchemaFetch([
       makeField({ name: 'submission_id', type: 'PRIMARY' }),

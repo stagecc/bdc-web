@@ -50,7 +50,7 @@ describe('getFormFields — filtering', () => {
     mockFormFetch(fields);
 
     const result = await getFormFields('123');
-    expect(result.map((f) => f.name)).toEqual(['cf_journal', 'subject']);
+    expect(result.fields.map((f) => f.name)).toEqual(['cf_journal', 'subject']);
   });
 
   it('filters out fields not displayed to customers', async () => {
@@ -60,7 +60,7 @@ describe('getFormFields — filtering', () => {
     ]);
 
     const result = await getFormFields('123');
-    expect(result.map((f) => f.name)).toEqual(['cf_visible']);
+    expect(result.fields.map((f) => f.name)).toEqual(['cf_visible']);
   });
 
   it('filters out archived fields', async () => {
@@ -70,7 +70,7 @@ describe('getFormFields — filtering', () => {
     ]);
 
     const result = await getFormFields('123');
-    expect(result.map((f) => f.name)).toEqual(['cf_active']);
+    expect(result.fields.map((f) => f.name)).toEqual(['cf_active']);
   });
 
   it('filters out Freshdesk-native company and description fields', async () => {
@@ -82,7 +82,10 @@ describe('getFormFields — filtering', () => {
     ]);
 
     const result = await getFormFields('123');
-    expect(result.map((f) => f.name)).toEqual(['requester', 'cf_details']);
+    expect(result.fields.map((f) => f.name)).toEqual([
+      'requester',
+      'cf_details',
+    ]);
   });
 
   it('returns an empty array when all fields are filtered out', async () => {
@@ -92,7 +95,24 @@ describe('getFormFields — filtering', () => {
     ]);
 
     const result = await getFormFields('123');
-    expect(result).toEqual([]);
+    expect(result.fields).toEqual([]);
+  });
+
+  it('returns Freshdesk title and description metadata', async () => {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        name: 'get_help',
+        title: 'Get Help',
+        description: 'Tell us what you need help with.',
+        fields: [makeField({ name: 'cf_visible' })],
+        sections: [],
+      }),
+    });
+
+    const result = await getFormFields('123');
+    expect(result.fdTitle).toBe('Get Help');
+    expect(result.fdDescription).toBe('Tell us what you need help with.');
   });
 });
 
@@ -140,7 +160,7 @@ describe('getFormFields — choices enrichment', () => {
       });
 
     const result = await getFormFields('123');
-    expect(result[0].choices).toEqual(mockChoices);
+    expect(result.fields[0].choices).toEqual(mockChoices);
   });
 
   it('fetches choices for default_ticket_type fields', async () => {
@@ -173,7 +193,7 @@ describe('getFormFields — choices enrichment', () => {
       });
 
     const result = await getFormFields('123');
-    expect(result[0].choices).toEqual(mockChoices);
+    expect(result.fields[0].choices).toEqual(mockChoices);
   });
 
   it('does not fetch choices for non-dropdown fields', async () => {
@@ -208,8 +228,8 @@ describe('getFormFields — choices enrichment', () => {
 
     const result = await getFormFields('123');
     // Field is returned without choices rather than failing the build
-    expect(result[0].choices).toBeUndefined();
-    expect(result[0].name).toBe('cf_type');
+    expect(result.fields[0].choices).toBeUndefined();
+    expect(result.fields[0].name).toBe('cf_type');
   });
 });
 
@@ -254,7 +274,7 @@ describe('getFormFields — section resolution', () => {
       });
 
     const result = await getFormFields('123');
-    const parent = result.find((f) => f.id === 10);
+    const parent = result.fields.find((f) => f.id === 10);
 
     expect(parent?.sections).toHaveLength(1);
     expect(parent?.sections?.[0].id).toBe(100);
@@ -266,7 +286,7 @@ describe('getFormFields — section resolution', () => {
     mockFormFetch([makeField({ name: 'cf_text', type: 'custom_text' })]);
 
     const result = await getFormFields('123');
-    expect(result[0].sections).toBeUndefined();
+    expect(result.fields[0].sections).toBeUndefined();
   });
 });
 
