@@ -91,6 +91,7 @@ interface DynamicCustomObjectFormProps {
   // PRIMARY, RELATIONSHIP, and hidden fields are excluded.
   // DROPDOWN and MULTI_SELECT fields include choices from the schema response.
   fields: CustomObjectField[];
+  fdDescription?: string | null;
   // The internal name of the schema PRIMARY field. This is preserved from the
   // schema fetch so record creation uses the actual identifier key required by
   // Freshdesk instead of assuming it is always `name`.
@@ -120,6 +121,7 @@ interface DynamicCustomObjectFormProps {
 
 export default function DynamicCustomObjectForm({
   fields,
+  fdDescription = null,
   primaryFieldName = 'name',
   schemaId,
   idPrefix = 'SUB',
@@ -138,6 +140,7 @@ export default function DynamicCustomObjectForm({
   const errorSummaryRef = useRef<HTMLDivElement>(null);
   const confirmationRef = useRef<HTMLDivElement>(null);
   const hasAppliedPrefillRef = useRef(false);
+  const freshdeskDescriptionId = `fd-id_${schemaId}`;
 
   // methods is the full RHF form instance. Spread into FormProvider so all
   // child field components can access register, unregister, control, etc.
@@ -297,12 +300,14 @@ export default function DynamicCustomObjectForm({
   const errorFields = Object.keys(errors);
   const showPrefillNotice =
     hasAppliedPrefillValues && skippedPrefillFields.length === 0;
+  const ariaDescribedById = fdDescription ? freshdeskDescriptionId : undefined;
 
   return (
     <FormProvider {...methods}>
       <form
         className="usa-form usa-form--large"
         data-analytics-form={analyticsFormName}
+        aria-describedby={ariaDescribedById}
         data-markdown-form={JSON.stringify({
           fields: customObjectFormFields(fields),
           note: finalConsentExportNote,
@@ -383,6 +388,12 @@ export default function DynamicCustomObjectForm({
         <p className="margin-bottom-3">
           Enter the required information below to complete your submission.
         </p>
+
+        {fdDescription && (
+          <p id={freshdeskDescriptionId} className="usa-sr-only">
+            {fdDescription}
+          </p>
+        )}
 
         {/* Dynamic fields — rendered from custom object schema field config */}
         {fields.map((field) =>

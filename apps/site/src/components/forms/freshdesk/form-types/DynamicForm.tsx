@@ -89,6 +89,10 @@ interface DynamicFormProps {
   // displayed_to_customers is true and archived is false. Dropdown fields
   // include choices and sections populated at build time.
   fields: FreshdeskField[];
+  // The Freshdesk form ID used to fetch this form config.
+  // Reused to create a deterministic DOM id for the description element.
+  formId: string;
+  fdDescription?: string | null;
   // The Freshdesk ticket type string for this form
   // (e.g. "Published Research Submission").
   // Used as both ticket `type` and ticket `subject` in buildPayload.
@@ -113,6 +117,8 @@ interface DynamicFormProps {
 
 export default function DynamicForm({
   fields,
+  formId,
+  fdDescription = null,
   formType,
   submitUrl,
   recaptchaSiteKey,
@@ -129,6 +135,7 @@ export default function DynamicForm({
   const errorSummaryRef = useRef<HTMLDivElement>(null);
   const confirmationRef = useRef<HTMLDivElement>(null);
   const hasAppliedPrefillRef = useRef(false);
+  const freshdeskDescriptionId = `fd-id_${formId}`;
 
   // Tracks the currently selected value for each dropdown that has sections.
   // Keyed by field name, value is the selected choice value string.
@@ -309,12 +316,14 @@ export default function DynamicForm({
   const errorFields = Object.keys(errors);
   const showPrefillNotice =
     hasAppliedPrefillValues && skippedPrefillFields.length === 0;
+  const ariaDescribedById = fdDescription ? freshdeskDescriptionId : undefined;
 
   return (
     <FormProvider {...methods}>
       <form
         className="usa-form usa-form--large"
         data-analytics-form={analyticsFormName}
+        aria-describedby={ariaDescribedById}
         data-markdown-form={JSON.stringify({
           fields: ticketFormFields(fields),
           note: finalConsentExportNote,
@@ -395,6 +404,12 @@ export default function DynamicForm({
         <p className="margin-bottom-3">
           Enter the required information below to complete your submission.
         </p>
+
+        {fdDescription && (
+          <p id={freshdeskDescriptionId} className="usa-sr-only">
+            {fdDescription}
+          </p>
+        )}
 
         {/* Dynamic fields — rendered from Freshdesk field config.
             Fields that belong to dynamic sections are skipped here —
