@@ -21,7 +21,7 @@ type FormStatus = 'idle' | 'submitting' | 'success' | 'warning' | 'error';
 const EMAIL_SIGNUP_PREFILL_FIELDS = new Set(['name', 'email']);
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const INVALID_EMAIL_PREFILL_MESSAGE =
-  "The email in this link wasn't valid, so it wasn't prefilled. Please enter your email address manually.";
+  'The email address from the link could not be prefilled. Please enter one manually.';
 
 interface EmailSignupPrefillResult {
   prefillValues: Record<string, string>;

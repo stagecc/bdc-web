@@ -104,7 +104,7 @@ describe('EmailSignupForm', () => {
 
     expect(
       screen.getByText(
-        "The email in this link wasn't valid, so it wasn't prefilled. Please enter your email address manually.",
+        'The email address from the link could not be prefilled. Please enter one manually.',
       ),
     ).toBeInTheDocument();
   });
