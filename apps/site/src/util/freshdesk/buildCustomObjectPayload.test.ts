@@ -110,6 +110,14 @@ describe('buildCustomObjectPayload — field mapping', () => {
     const payload = buildCustomObjectPayload(values, fields);
     expect(payload.data.is_active).toBe(true);
   });
+
+  it('treats unchecked single checkboxes as unanswered', () => {
+    const fields = [makeField({ name: 'is_active', type: 'CHECKBOX' })];
+    const values = { is_active: false };
+
+    const payload = buildCustomObjectPayload(values, fields);
+    expect(payload.data.is_active).toBeUndefined();
+  });
 });
 
 // ---------------------------------------------------------------------------

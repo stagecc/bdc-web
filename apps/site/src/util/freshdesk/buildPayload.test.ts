@@ -185,6 +185,27 @@ describe('buildPayload', () => {
     expect(payload.custom_fields.description).toBeUndefined();
   });
 
+  it('treats unchecked single checkboxes as unanswered', () => {
+    const fields = [
+      makeField({
+        name: 'cf_include_logs',
+        label_for_customers: 'Include logs',
+        type: 'custom_checkbox',
+      }),
+    ];
+
+    const payload = buildPayload(
+      {
+        cf_include_logs: false,
+      },
+      fields,
+      FORM_TYPE,
+    );
+
+    expect(payload.custom_fields.cf_include_logs).toBeUndefined();
+    expect(payload.description).toBe('Submitted from website form.');
+  });
+
   it('uses normalized values in the generated description', () => {
     const fields = [
       makeField({
