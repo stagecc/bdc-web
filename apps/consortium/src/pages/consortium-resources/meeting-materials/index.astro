@@ -1,10 +1,14 @@
 ---
+import { getCollection } from 'astro:content';
 import Directory from '@layouts/Directory.astro';
+
+const materials = await getCollection('meeting-materials-api');
 ---
 
 <Directory title="Meeting Materials">
   <div>
     <h1>Meeting Materials</h1>
+    {!materials.length && <p role="status">Meeting materials are temporarily unavailable. Please check back later.</p>}
     <p>Posters, Presentations, and other materials presented at the BDC consortium Face-to-Face meetings are collected in the following sub-pages, grouped by meeting date.</p>
     <p>*Note: When registering for Face-to-Face meetings, attendees agree to the following:</p>
     <cite>

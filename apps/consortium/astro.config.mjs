@@ -5,8 +5,19 @@ import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
 import { defineConfig } from 'astro/config';
 import awsAmplify from 'astro-aws-amplify';
+import { loadEnv } from 'vite';
 
 const rootDir = dirname(fileURLToPath(import.meta.url));
+const monorepoRoot = join(rootDir, '../..');
+const googleCredentials = loadEnv(
+  '',
+  monorepoRoot,
+  'GOOGLE_CREDENTIALS_BASE64',
+);
+if (googleCredentials.GOOGLE_CREDENTIALS_BASE64) {
+  process.env.GOOGLE_CREDENTIALS_BASE64 ??=
+    googleCredentials.GOOGLE_CREDENTIALS_BASE64;
+}
 const uswdsPackages = join(rootDir, '../../node_modules/@uswds/uswds/packages');
 
 export default defineConfig({
