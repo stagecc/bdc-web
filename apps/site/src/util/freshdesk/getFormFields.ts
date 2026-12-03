@@ -42,6 +42,12 @@ import type {
   FreshdeskSection,
 } from './types';
 
+export interface FreshdeskFormConfig {
+  fields: FreshdeskField[];
+  fdTitle: string | null;
+  fdDescription: string | null;
+}
+
 // ---------------------------------------------------------------------------
 // Environment
 // ---------------------------------------------------------------------------
@@ -258,7 +264,9 @@ export function getSectionFieldIds(fields: FreshdeskField[]): Set<number> {
 // Main export
 // ---------------------------------------------------------------------------
 
-export async function getFormFields(formId: string): Promise<FreshdeskField[]> {
+export async function getFormFields(
+  formId: string,
+): Promise<FreshdeskFormConfig> {
   // Always include sections — forms without sections return an empty or absent
   // sections array, so this param is safe to include on all requests.
   const response = await fetch(
@@ -305,5 +313,9 @@ export async function getFormFields(formId: string): Promise<FreshdeskField[]> {
 
   const rawSections = [...topLevelSections, ...fieldLevelSections];
   const finalFields = resolveSections(enrichedFields, rawSections);
-  return finalFields;
+  return {
+    fields: finalFields,
+    fdTitle: form.title ?? null,
+    fdDescription: form.description ?? null,
+  };
 }
