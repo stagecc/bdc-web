@@ -8,10 +8,16 @@ import {
   jwtVerify,
 } from 'jose';
 
-const issuer =
-  'https://cognito-idp.us-east-1.amazonaws.com/us-east-1_hdBiEx6vB';
-const domain = 'https://us-east-1hdbiex6vb.auth.us-east-1.amazoncognito.com';
-const clientId = 'gf6fmaqtmunhit58cimq6e18c';
+function requiredEnv(name: string) {
+  const value = process.env[name];
+  if (!value)
+    throw new Error(`Set ${name} to configure Cognito authentication`);
+  return value;
+}
+
+const issuer = requiredEnv('COGNITO_ISSUER');
+const domain = requiredEnv('COGNITO_DOMAIN');
+const clientId = requiredEnv('COGNITO_CLIENT_ID');
 const jwks = createRemoteJWKSet(new URL(`${issuer}/.well-known/jwks.json`));
 export const names = {
   access: 'bdc_access',
