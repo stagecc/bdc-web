@@ -37,8 +37,8 @@
  *   React Hook Form returns checkbox group values as arrays when multiple
  *   boxes are checked. These are passed through as-is since Freshdesk
  *   expects MULTI_SELECT values as string arrays.
- *   Single unchecked checkboxes (custom_checkbox / boolean fields) are
- *   passed through as booleans.
+ *   Single unchecked checkboxes are treated as unanswered and omitted after
+ *   normalization.
  */
 
 import { normalizeFreshdeskFieldValue } from './normalizeFreshdeskFieldValue';

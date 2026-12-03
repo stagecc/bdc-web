@@ -4,19 +4,20 @@
  * Renders a USWDS single boolean checkbox for Freshdesk field type:
  *   - custom_checkbox
  *
- * Freshdesk's custom_checkbox is a single boolean field — checked submits
- * true, unchecked submits false. There is no multiselect checkbox type in
- * Freshdesk ticket forms. If multiple options are needed, the Freshdesk
- * workaround is multiple separate checkbox fields or a dropdown.
+ * Freshdesk's custom_checkbox is a single boolean field. Checked submits
+ * true; unchecked is treated as unanswered and omitted during payload
+ * normalization. There is no multiselect checkbox type in Freshdesk ticket
+ * forms. If multiple options are needed, the Freshdesk workaround is multiple
+ * separate checkbox fields or a dropdown.
  *
  * This component is distinct from ConsentField, which is a hardcoded
  * site-level checkbox not derived from Freshdesk field config. This component
  * is for Freshdesk-configured boolean fields rendered dynamically by DynamicForm.
  *
  * Payload behavior:
- *   The value submitted to Freshdesk is a boolean (true/false), not a string.
- *   React Hook Form registers checkboxes as booleans by default, which is
- *   correct for Freshdesk's custom_checkbox type.
+ *   React Hook Form registers single checkboxes as booleans by default.
+ *   Checked values are submitted as true; unchecked values are normalized away
+ *   before the Freshdesk payload is built.
  *
  * Uses raw USWDS CSS classes, consistent with the project pattern of using
  * Trussworks only when a component requires complex JS behavior.
