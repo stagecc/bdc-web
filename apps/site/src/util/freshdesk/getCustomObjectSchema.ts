@@ -35,6 +35,8 @@ import type {
 export interface CustomObjectFormSchema {
   fields: CustomObjectField[];
   primaryFieldName: string;
+  fdTitle: string | null;
+  fdDescription: string | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -131,10 +133,13 @@ export async function getCustomObjectSchema(
   }
 
   const schema: CustomObjectSchema = await response.json();
+
   const primaryField = schema.fields.find((field) => field.type === 'PRIMARY');
 
   return {
     fields: schema.fields.filter(isVisibleField),
     primaryFieldName: primaryField?.name ?? 'name',
+    fdTitle: schema.title ?? null,
+    fdDescription: schema.description ?? null,
   };
 }

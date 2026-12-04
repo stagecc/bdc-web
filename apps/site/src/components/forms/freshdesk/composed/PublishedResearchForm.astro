@@ -6,6 +6,7 @@ import DynamicCustomObjectForm from '../form-types/DynamicCustomObjectForm.tsx';
 
 let fields: CustomObjectField[] = [];
 let primaryFieldName = 'name';
+let fdDescription: string | null = null;
 let formError = false;
 const hasFreshdeskAuth =
   Boolean(import.meta.env.FRESHDESK_DOMAIN) &&
@@ -25,6 +26,7 @@ if (!hasFreshdeskAuth || !schemaIdRaw || Number.isNaN(schemaId)) {
     const schema = await getCustomObjectSchema(schemaId);
     fields = schema.fields;
     primaryFieldName = schema.primaryFieldName;
+    fdDescription = schema.fdDescription;
   } catch (e) {
     console.error('Failed to fetch publication submission form config:', e);
     formError = true;
@@ -35,6 +37,7 @@ if (!hasFreshdeskAuth || !schemaIdRaw || Number.isNaN(schemaId)) {
 <DynamicCustomObjectForm
   fields={fields}
   primaryFieldName={primaryFieldName}
+  fdDescription={fdDescription}
   schemaId={schemaId}
   idPrefix="PUB"
   messages={formMessages.publishedResearch}

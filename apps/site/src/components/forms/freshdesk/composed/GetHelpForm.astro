@@ -5,6 +5,7 @@ import { formMessages } from '../../util/errorMessages';
 import DynamicForm from '../form-types/DynamicForm.tsx';
 
 let fields: FreshdeskField[] = [];
+let fdDescription: string | null = null;
 let formError = false;
 const hasFreshdeskAuth =
   Boolean(import.meta.env.FRESHDESK_DOMAIN) &&
@@ -18,7 +19,9 @@ if (!hasFreshdeskAuth || !formId) {
   formError = true;
 } else {
   try {
-    fields = await getFormFields(formId);
+    const formConfig = await getFormFields(formId);
+    fields = formConfig.fields;
+    fdDescription = formConfig.fdDescription;
   } catch (e) {
     console.error('Failed to fetch get help form fields:', e);
     formError = true;
@@ -28,6 +31,8 @@ if (!hasFreshdeskAuth || !formId) {
 
 <DynamicForm
   fields={fields}
+  formId={formId}
+  fdDescription={fdDescription}
   formType="Get Help"
   messages={formMessages.getHelp}
   submitUrl={import.meta.env.FRESHDESK_PROXY_URL}

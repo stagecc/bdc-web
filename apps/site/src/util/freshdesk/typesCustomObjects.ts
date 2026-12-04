@@ -147,6 +147,11 @@ export interface CustomObjectSchema {
   // Internal name for the schema (e.g. "Publications Submission").
   // Useful for debugging without needing to make a separate API call.
   name: string;
+  // Optional customer-facing title and description exposed by Freshdesk at the
+  // schema level. These are useful for debugging and may later be wired into
+  // rendered form copy or accessibility metadata.
+  title?: string | null;
+  description?: string | null;
   // The fields that make up this schema's data structure.
   fields: CustomObjectField[];
 }

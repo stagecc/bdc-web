@@ -152,6 +152,7 @@ export interface FreshdeskFormResponse {
   id: number;
   name: string;
   title: string;
+  description?: string | null;
   fields: FreshdeskField[];
   // Present when fetching with ?include=section.
   // Raw section data before getFormFields resolves field IDs to objects.

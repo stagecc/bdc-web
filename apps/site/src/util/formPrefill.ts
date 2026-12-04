@@ -69,10 +69,61 @@ function shouldApplyPrefillFieldValue(
   return allowedValues.includes(value);
 }
 
+function normalizePrefillDate(value: string): string | undefined {
+  const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  const us = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(value);
+  if (!iso && !us) return undefined;
+
+  const year = Number(iso ? iso[1] : us?.[3]);
+  const month = Number(iso ? iso[2] : us?.[1]);
+  const day = Number(iso ? iso[3] : us?.[2]);
+  const date = new Date(0);
+  date.setUTCFullYear(year, month - 1, day);
+  if (
+    year < 1 ||
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  )
+    return undefined;
+
+  return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
 export interface FormPrefillResult {
   prefillValues: Record<string, string>;
   skippedFieldNames: string[];
 }
+
+export interface PrefillFieldSummary {
+  name: string;
+  label: string;
+  status: 'applied' | 'skipped';
+}
+
+export interface PrefillAlertState {
+  variant: 'info' | 'warning';
+  heading: string;
+  text: string;
+}
+
+const APPLIED_PREFILL_NOTICE: PrefillAlertState = {
+  variant: 'info',
+  heading: 'Some of your fields were prefilled',
+  text: 'Please review the fields below, confirm the prefilled values, and complete any remaining required fields before submitting.',
+};
+
+const SKIPPED_PREFILL_NOTICE: PrefillAlertState = {
+  variant: 'warning',
+  heading: 'Some prefilled values could not be applied',
+  text: 'Please review the fields below and enter any missing information before submitting.',
+};
+
+const MIXED_PREFILL_NOTICE: PrefillAlertState = {
+  variant: 'warning',
+  heading: 'Some fields were prefilled, and some values could not be applied',
+  text: 'Please review the fields below, confirm the prefilled values, and complete any missing information before submitting.',
+};
 
 export function getFormPrefillResultFromSearch(
   fields: PrefillField[],
@@ -96,8 +147,15 @@ export function getFormPrefillResultFromSearch(
       continue;
     }
 
-    if (shouldApplyPrefillFieldValue(field, trimmedValue)) {
-      prefillValues[field.name] = trimmedValue;
+    const value =
+      field.type === 'custom_date' || field.type === 'DATE'
+        ? normalizePrefillDate(trimmedValue)
+        : shouldApplyPrefillFieldValue(field, trimmedValue)
+          ? trimmedValue
+          : undefined;
+
+    if (value !== undefined) {
+      prefillValues[field.name] = value;
       skippedFieldNames.delete(field.name);
       continue;
     }
@@ -123,6 +181,51 @@ export function getSkippedFormPrefillFieldNamesFromSearch(
   search: string,
 ): string[] {
   return getFormPrefillResultFromSearch(fields, search).skippedFieldNames;
+}
+
+export function getPrefillFieldSummaries(
+  fields: PrefillField[],
+  prefillValues: Record<string, string>,
+  skippedFieldNames: Iterable<string>,
+): PrefillFieldSummary[] {
+  const skippedFieldNameSet = new Set(skippedFieldNames);
+
+  return fields
+    .filter(
+      (field) =>
+        field.name in prefillValues || skippedFieldNameSet.has(field.name),
+    )
+    .map((field) => ({
+      name: field.name,
+      label:
+        'label_for_customers' in field
+          ? field.label_for_customers
+          : field.label,
+      status: field.name in prefillValues ? 'applied' : 'skipped',
+    }));
+}
+
+export function getPrefillAlertState(
+  prefillFields: PrefillFieldSummary[],
+): PrefillAlertState | null {
+  if (prefillFields.length === 0) {
+    return null;
+  }
+
+  const hasAppliedPrefillFields = prefillFields.some(
+    (field) => field.status === 'applied',
+  );
+  const hasSkippedPrefillFields = prefillFields.some(
+    (field) => field.status === 'skipped',
+  );
+
+  if (hasAppliedPrefillFields && hasSkippedPrefillFields) {
+    return MIXED_PREFILL_NOTICE;
+  }
+
+  return hasAppliedPrefillFields
+    ? APPLIED_PREFILL_NOTICE
+    : SKIPPED_PREFILL_NOTICE;
 }
 
 export function clearPrefillUrl() {

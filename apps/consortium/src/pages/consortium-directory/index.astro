@@ -182,7 +182,7 @@ const csvNoOptOut = [
     </div>
   </form>
 
-  <p class="font-sans-sm margin-top-0">Showing {filteredMembers.length} of {members.length} members.</p>
+  {members.length ? <p class="font-sans-sm margin-top-0">Showing {filteredMembers.length} of {members.length} members.</p> : <p role="status">The member directory is temporarily unavailable. Please check back later.</p>}
 
   <div class="directory-table-wrapper">
     <table id="directory-table" class="usa-table usa-table--borderless usa-table--striped width-full">

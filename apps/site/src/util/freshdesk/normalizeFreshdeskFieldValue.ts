@@ -52,6 +52,13 @@ export function normalizeFreshdeskFieldValue(
   field: NormalizableField,
   value: unknown,
 ): unknown {
+  if (
+    (field.type === 'custom_checkbox' || field.type === 'CHECKBOX') &&
+    value === false
+  ) {
+    return undefined;
+  }
+
   if (typeof value !== 'string') return value;
 
   switch (field.type) {
