@@ -42,6 +42,9 @@ import {
   clearPrefillUrl,
   getDynamicSectionSelectionsFromPrefill,
   getFormPrefillResultFromSearch,
+  getPrefillAlertState,
+  getPrefillFieldSummaries,
+  type PrefillFieldSummary,
 } from '../../../../util/formPrefill';
 import { buildPayload } from '../../../../util/freshdesk/buildPayload';
 import { getSectionFieldIds } from '../../../../util/freshdesk/getFormFields';
@@ -64,25 +67,6 @@ import { renderField } from '../helpers/renderField';
 // ---------------------------------------------------------------------------
 
 type FormStatus = 'idle' | 'submitting' | 'success' | 'error';
-
-const PREFILL_NOTICE = {
-  heading: 'Some fields were prepopulated',
-  text: 'Please review the prefilled information and complete any additional required fields before submitting.',
-};
-
-const SKIPPED_PREFILL_NOTICE = {
-  heading: 'Some prefilled values could not be applied',
-  text: 'Please review all fields and complete any missing information before submitting.',
-};
-
-function getPrefillFieldLabel(field: FreshdeskField): string {
-  return field.label_for_customers || field.name;
-}
-
-type SkippedPrefillField = {
-  name: string;
-  label: string;
-};
 
 interface DynamicFormProps {
   // Filtered, enriched field config from getFormFields — only fields where
@@ -128,10 +112,7 @@ export default function DynamicForm({
   const analyticsFormName = formType;
   const [status, setStatus] = useState<FormStatus>('idle');
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [hasAppliedPrefillValues, setHasAppliedPrefillValues] = useState(false);
-  const [skippedPrefillFields, setSkippedPrefillFields] = useState<
-    SkippedPrefillField[]
-  >([]);
+  const [prefillFields, setPrefillFields] = useState<PrefillFieldSummary[]>([]);
   const errorSummaryRef = useRef<HTMLDivElement>(null);
   const confirmationRef = useRef<HTMLDivElement>(null);
   const hasAppliedPrefillRef = useRef(false);
@@ -169,20 +150,19 @@ export default function DynamicForm({
       fields,
       window.location.search,
     );
-
-    hasAppliedPrefillRef.current = true;
-    setHasAppliedPrefillValues(Object.keys(prefillValues).length > 0);
-    setSkippedPrefillFields(
-      skippedFieldNames.map((fieldName) => {
-        const field = fields.find((candidate) => candidate.name === fieldName);
-        return {
-          name: fieldName,
-          label: field ? getPrefillFieldLabel(field) : fieldName,
-        };
-      }),
+    const prefillFieldSummaries = getPrefillFieldSummaries(
+      fields,
+      prefillValues,
+      skippedFieldNames,
+    );
+    const hasAppliedPrefillValues = prefillFieldSummaries.some(
+      (field) => field.status === 'applied',
     );
 
-    if (Object.keys(prefillValues).length === 0) {
+    hasAppliedPrefillRef.current = true;
+    setPrefillFields(prefillFieldSummaries);
+
+    if (!hasAppliedPrefillValues) {
       return;
     }
 
@@ -248,8 +228,7 @@ export default function DynamicForm({
               clearPrefillUrl();
               reset({});
               setSectionSelections({});
-              setHasAppliedPrefillValues(false);
-              setSkippedPrefillFields([]);
+              setPrefillFields([]);
               setStatus('idle');
             }}
           >
@@ -314,8 +293,7 @@ export default function DynamicForm({
   // ---------------------------------------------------------------------------
 
   const errorFields = Object.keys(errors);
-  const showPrefillNotice =
-    hasAppliedPrefillValues && skippedPrefillFields.length === 0;
+  const prefillAlert = getPrefillAlertState(prefillFields);
   const ariaDescribedById = fdDescription ? freshdeskDescriptionId : undefined;
 
   return (
@@ -370,25 +348,21 @@ export default function DynamicForm({
           </div>
         )}
 
-        {showPrefillNotice && (
-          <div className="usa-alert usa-alert--info margin-bottom-3">
+        {prefillAlert && (
+          <div
+            className={`usa-alert usa-alert--${prefillAlert.variant} margin-bottom-3`}
+          >
             <div className="usa-alert__body">
-              <h2 className="usa-alert__heading">{PREFILL_NOTICE.heading}</h2>
-              <p className="usa-alert__text">{PREFILL_NOTICE.text}</p>
-            </div>
-          </div>
-        )}
-
-        {skippedPrefillFields.length > 0 && (
-          <div className="usa-alert usa-alert--warning margin-bottom-3">
-            <div className="usa-alert__body">
-              <h2 className="usa-alert__heading">
-                {SKIPPED_PREFILL_NOTICE.heading}
-              </h2>
-              <p className="usa-alert__text">{SKIPPED_PREFILL_NOTICE.text}</p>
+              <h2 className="usa-alert__heading">{prefillAlert.heading}</h2>
+              <p className="usa-alert__text">{prefillAlert.text}</p>
               <ul className="usa-list margin-top-1 margin-bottom-0">
-                {skippedPrefillFields.map((field) => (
-                  <li key={field.name}>{field.label}</li>
+                {prefillFields.map((field) => (
+                  <li key={field.name}>
+                    <strong>{field.label}:</strong>{' '}
+                    {field.status === 'applied'
+                      ? 'Prefilled'
+                      : 'Could not be prefilled. Please enter a value.'}
+                  </li>
                 ))}
               </ul>
             </div>

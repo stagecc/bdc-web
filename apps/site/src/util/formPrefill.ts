@@ -95,6 +95,36 @@ export interface FormPrefillResult {
   skippedFieldNames: string[];
 }
 
+export interface PrefillFieldSummary {
+  name: string;
+  label: string;
+  status: 'applied' | 'skipped';
+}
+
+export interface PrefillAlertState {
+  variant: 'info' | 'warning';
+  heading: string;
+  text: string;
+}
+
+const APPLIED_PREFILL_NOTICE: PrefillAlertState = {
+  variant: 'info',
+  heading: 'Some of your fields were prefilled',
+  text: 'Please review the fields below, confirm the prefilled values, and complete any remaining required fields before submitting.',
+};
+
+const SKIPPED_PREFILL_NOTICE: PrefillAlertState = {
+  variant: 'warning',
+  heading: 'Some prefilled values could not be applied',
+  text: 'Please review the fields below and enter any missing information before submitting.',
+};
+
+const MIXED_PREFILL_NOTICE: PrefillAlertState = {
+  variant: 'warning',
+  heading: 'Some fields were prefilled, and some values could not be applied',
+  text: 'Please review the fields below, confirm the prefilled values, and complete any missing information before submitting.',
+};
+
 export function getFormPrefillResultFromSearch(
   fields: PrefillField[],
   search: string,
@@ -151,6 +181,51 @@ export function getSkippedFormPrefillFieldNamesFromSearch(
   search: string,
 ): string[] {
   return getFormPrefillResultFromSearch(fields, search).skippedFieldNames;
+}
+
+export function getPrefillFieldSummaries(
+  fields: PrefillField[],
+  prefillValues: Record<string, string>,
+  skippedFieldNames: Iterable<string>,
+): PrefillFieldSummary[] {
+  const skippedFieldNameSet = new Set(skippedFieldNames);
+
+  return fields
+    .filter(
+      (field) =>
+        field.name in prefillValues || skippedFieldNameSet.has(field.name),
+    )
+    .map((field) => ({
+      name: field.name,
+      label:
+        'label_for_customers' in field
+          ? field.label_for_customers
+          : field.label,
+      status: field.name in prefillValues ? 'applied' : 'skipped',
+    }));
+}
+
+export function getPrefillAlertState(
+  prefillFields: PrefillFieldSummary[],
+): PrefillAlertState | null {
+  if (prefillFields.length === 0) {
+    return null;
+  }
+
+  const hasAppliedPrefillFields = prefillFields.some(
+    (field) => field.status === 'applied',
+  );
+  const hasSkippedPrefillFields = prefillFields.some(
+    (field) => field.status === 'skipped',
+  );
+
+  if (hasAppliedPrefillFields && hasSkippedPrefillFields) {
+    return MIXED_PREFILL_NOTICE;
+  }
+
+  return hasAppliedPrefillFields
+    ? APPLIED_PREFILL_NOTICE
+    : SKIPPED_PREFILL_NOTICE;
 }
 
 export function clearPrefillUrl() {

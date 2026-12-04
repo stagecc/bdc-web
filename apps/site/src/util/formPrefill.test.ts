@@ -4,6 +4,8 @@ import {
   getDynamicSectionSelectionsFromPrefill,
   getFormPrefillResultFromSearch,
   getFormPrefillValuesFromSearch,
+  getPrefillAlertState,
+  getPrefillFieldSummaries,
   getSkippedFormPrefillFieldNamesFromSearch,
 } from './formPrefill';
 import type { FreshdeskField } from './freshdesk/types';
@@ -289,6 +291,94 @@ describe('getSkippedFormPrefillFieldNamesFromSearch', () => {
     );
 
     expect(skippedFieldNames).toEqual(['cf_requested_count']);
+  });
+});
+
+describe('getPrefillFieldSummaries', () => {
+  it('returns customer-facing labels and statuses in form order', () => {
+    const fields = [
+      makeFreshdeskField({ name: 'ticket_type', label_for_customers: 'Type' }),
+      makeFreshdeskField({
+        name: 'cf_subject',
+        label_for_customers: 'Subject',
+      }),
+    ];
+
+    const summaries = getPrefillFieldSummaries(
+      fields,
+      { cf_subject: 'Need help' },
+      ['ticket_type', 'unknown'],
+    );
+
+    expect(summaries).toEqual([
+      { name: 'ticket_type', label: 'Type', status: 'skipped' },
+      { name: 'cf_subject', label: 'Subject', status: 'applied' },
+    ]);
+  });
+
+  it('uses custom object field labels and deduplicates repeated names', () => {
+    const fields = [
+      makeCustomObjectField({ name: 'title', label: 'Publication Title' }),
+      makeCustomObjectField({
+        name: 'research_area',
+        label: 'Research Area',
+      }),
+    ];
+
+    const summaries = getPrefillFieldSummaries(
+      fields,
+      { title: 'Publication title' },
+      ['research_area', 'research_area'],
+    );
+
+    expect(summaries).toEqual([
+      { name: 'title', label: 'Publication Title', status: 'applied' },
+      { name: 'research_area', label: 'Research Area', status: 'skipped' },
+    ]);
+  });
+});
+
+describe('getPrefillAlertState', () => {
+  it('returns an info alert when all prefill fields were applied', () => {
+    expect(
+      getPrefillAlertState([
+        { name: 'cf_subject', label: 'Subject', status: 'applied' },
+      ]),
+    ).toEqual({
+      variant: 'info',
+      heading: 'Some of your fields were prefilled',
+      text: 'Please review the fields below, confirm the prefilled values, and complete any remaining required fields before submitting.',
+    });
+  });
+
+  it('returns a warning alert when all prefill fields were skipped', () => {
+    expect(
+      getPrefillAlertState([
+        { name: 'ticket_type', label: 'Type', status: 'skipped' },
+      ]),
+    ).toEqual({
+      variant: 'warning',
+      heading: 'Some prefilled values could not be applied',
+      text: 'Please review the fields below and enter any missing information before submitting.',
+    });
+  });
+
+  it('returns a mixed warning alert when some fields were applied and some skipped', () => {
+    expect(
+      getPrefillAlertState([
+        { name: 'cf_subject', label: 'Subject', status: 'applied' },
+        { name: 'ticket_type', label: 'Type', status: 'skipped' },
+      ]),
+    ).toEqual({
+      variant: 'warning',
+      heading:
+        'Some fields were prefilled, and some values could not be applied',
+      text: 'Please review the fields below, confirm the prefilled values, and complete any missing information before submitting.',
+    });
+  });
+
+  it('returns null when there are no prefill fields to report', () => {
+    expect(getPrefillAlertState([])).toBeNull();
   });
 });
 
