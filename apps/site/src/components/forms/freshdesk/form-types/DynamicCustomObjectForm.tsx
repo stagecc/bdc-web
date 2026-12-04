@@ -345,7 +345,7 @@ export default function DynamicCustomObjectForm({
                     {field.label}:{' '}
                     {field.status === 'applied'
                       ? 'Prefilled'
-                      : 'Could not be prefilled'}
+                      : 'Could not be prefilled. Please enter a value.'}
                   </li>
                 ))}
               </ul>
