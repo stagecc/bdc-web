@@ -16,7 +16,12 @@ import Tag from '@bdc/ui-astro/tag/Tag.astro';
     <time datetime={date.toISOString()} class="text-base-dark">
       Published on {date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
     </time>
-    {readingTime && <span class="text-base-dark margin-left-1">{readingTime}</span>}
+    {readingTime && (
+      <>
+        <span class="text-base-dark margin-x-1" aria-hidden="true">·</span>
+        <span class="text-base-dark">{readingTime}</span>
+      </>
+    )}
   </div>
 
   <div class="display-flex flex-justify flex-align-center border-bottom">
