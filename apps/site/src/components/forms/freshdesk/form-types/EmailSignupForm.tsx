@@ -2,6 +2,10 @@ import Button from '@bdc/ui-react/button/Button';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { FieldError } from 'react-hook-form';
 import { useForm } from 'react-hook-form';
+import {
+  getSimplePrefillResultFromSearch,
+  isValidEmail,
+} from '../../../../util/formPrefill';
 import { getRecaptchaToken } from '../../../../util/recaptcha/getRecaptchaToken';
 import TextField from '../../fields/TextField';
 import { emailSignupFields } from '../../markdownExport';
@@ -18,10 +22,10 @@ interface Props {
 
 type FormStatus = 'idle' | 'submitting' | 'success' | 'warning' | 'error';
 
-const EMAIL_SIGNUP_PREFILL_FIELDS = new Set(['name', 'email']);
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const INVALID_EMAIL_PREFILL_MESSAGE =
   'The email address from the link could not be prefilled. Please enter one manually.';
+
+const EMAIL_SIGNUP_PREFILL_FIELDS = ['name', 'email'];
 
 interface EmailSignupPrefillResult {
   prefillValues: Record<string, string>;
@@ -31,39 +35,17 @@ interface EmailSignupPrefillResult {
 export function getEmailSignupPrefillResultFromSearch(
   search: string,
 ): EmailSignupPrefillResult {
-  const params = new URLSearchParams(search);
-  const prefillValues: Record<string, string> = {};
-  let hasInvalidEmailPrefill = false;
-
-  for (const [name, rawValue] of params.entries()) {
-    if (!EMAIL_SIGNUP_PREFILL_FIELDS.has(name)) {
-      continue;
-    }
-
-    const trimmedValue = rawValue.trim();
-
-    if (trimmedValue === '') {
-      continue;
-    }
-
-    if (name === 'email') {
-      if (EMAIL_PATTERN.test(trimmedValue)) {
-        prefillValues.email = trimmedValue;
-        hasInvalidEmailPrefill = false;
-      } else {
-        delete prefillValues.email;
-        hasInvalidEmailPrefill = true;
-      }
-
-      continue;
-    }
-
-    prefillValues[name] = trimmedValue;
-  }
+  const { prefillValues, skippedFieldNames } = getSimplePrefillResultFromSearch(
+    EMAIL_SIGNUP_PREFILL_FIELDS,
+    search,
+    {
+      email: isValidEmail,
+    },
+  );
 
   return {
     prefillValues,
-    hasInvalidEmailPrefill,
+    hasInvalidEmailPrefill: skippedFieldNames.includes('email'),
   };
 }
 
@@ -292,7 +274,7 @@ export default function EmailSignupForm({
               register={register('email', {
                 required: fieldErrors.email.required,
                 pattern: {
-                  value: EMAIL_PATTERN,
+                  value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
                   message: fieldErrors.email.pattern,
                 },
               })}
