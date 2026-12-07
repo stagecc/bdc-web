@@ -1,6 +1,10 @@
 ---
 import { getCollection, render } from 'astro:content';
 import ArticleLayout from '@layouts/Article.astro';
+import {
+  estimateReadingTimeFromMarkdown,
+  formatReadingTime,
+} from '../../../util/reading-time-from-markdown';
 
 export async function getStaticPaths() {
   const posts = (await getCollection('news')).sort(
@@ -26,12 +30,16 @@ export async function getStaticPaths() {
 
 const { post, newerPost, olderPost } = Astro.props;
 const { Content } = await render(post);
+const readingTime = formatReadingTime(
+  estimateReadingTimeFromMarkdown(post.body),
+);
 ---
 
 <ArticleLayout
   frontmatter={post.data}
   newerPost={newerPost}
   olderPost={olderPost}
+  readingTime={readingTime}
 >
 
   <Content />
