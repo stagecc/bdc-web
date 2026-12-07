@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { FieldError } from 'react-hook-form';
 import { useForm } from 'react-hook-form';
 import {
+  EMAIL_PATTERN,
   getSimplePrefillResultFromSearch,
   isValidEmail,
 } from '../../../../util/formPrefill';
@@ -274,7 +275,7 @@ export default function EmailSignupForm({
               register={register('email', {
                 required: fieldErrors.email.required,
                 pattern: {
-                  value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                  value: EMAIL_PATTERN,
                   message: fieldErrors.email.pattern,
                 },
               })}
