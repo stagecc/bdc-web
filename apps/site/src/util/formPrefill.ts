@@ -3,6 +3,8 @@ import type { CustomObjectField } from './freshdesk/typesCustomObjects';
 
 type PrefillField = FreshdeskField | CustomObjectField;
 
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 const SUPPORTED_FRESHDESK_TEXT_TYPES = new Set([
   'default_requester',
   'default_company',
@@ -26,6 +28,14 @@ const SUPPORTED_CUSTOM_OBJECT_SELECT_TYPES = new Set([
 
 function isFreshdeskField(field: PrefillField): field is FreshdeskField {
   return 'label_for_customers' in field;
+}
+
+export function isValidEmail(value: string): boolean {
+  return EMAIL_PATTERN.test(value);
+}
+
+function isEmailPrefillField(field: PrefillField): boolean {
+  return isFreshdeskField(field) && field.type === 'default_requester';
 }
 
 function isSupportedTextField(field: PrefillField): boolean {
@@ -56,6 +66,10 @@ function shouldApplyPrefillFieldValue(
   field: PrefillField,
   value: string,
 ): boolean {
+  if (isEmailPrefillField(field)) {
+    return isValidEmail(value);
+  }
+
   if (isSupportedTextField(field)) {
     return true;
   }
@@ -93,6 +107,43 @@ function normalizePrefillDate(value: string): string | undefined {
 export interface FormPrefillResult {
   prefillValues: Record<string, string>;
   skippedFieldNames: string[];
+}
+
+type SimplePrefillValidator = (value: string) => boolean;
+
+export function getSimplePrefillResultFromSearch(
+  fieldNames: readonly string[],
+  search: string,
+  validators: Record<string, SimplePrefillValidator> = {},
+): FormPrefillResult {
+  const params = new URLSearchParams(search);
+  const allowedFieldNames = new Set(fieldNames);
+  const prefillValues: Record<string, string> = {};
+  const skippedFieldNames = new Set<string>();
+
+  for (const [name, rawValue] of params.entries()) {
+    const trimmedValue = rawValue.trim();
+
+    if (trimmedValue === '' || !allowedFieldNames.has(name)) {
+      continue;
+    }
+
+    const validator = validators[name];
+
+    if (!validator || validator(trimmedValue)) {
+      prefillValues[name] = trimmedValue;
+      skippedFieldNames.delete(name);
+      continue;
+    }
+
+    delete prefillValues[name];
+    skippedFieldNames.add(name);
+  }
+
+  return {
+    prefillValues,
+    skippedFieldNames: Array.from(skippedFieldNames),
+  };
 }
 
 export interface PrefillFieldSummary {
