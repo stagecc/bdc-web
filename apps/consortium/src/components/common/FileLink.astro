@@ -1,6 +1,4 @@
 ---
-import { Image } from 'astro:assets';
-
 import pdfIcon from '../../assets/icons/adobe-pdf.png';
 import docsIcon from '../../assets/icons/google-docs.png';
 import formsIcon from '../../assets/icons/google-forms.jpg';
@@ -45,6 +43,6 @@ const icon = type ? ICONS[type] : undefined;
 ---
 
 <a href={href} class="usa-link display-inline-flex flex-align-center text-no-underline hover:text-underline padding-y-1" target="_blank" rel="noopener noreferrer">
-  {icon && <Image src={icon} alt={`${type} icon`} class="width-3 height-4 flex-no-shrink margin-right-2" />}
+  {icon && <img src={icon.src} width={icon.width} height={icon.height} alt={`${type} icon`} class="width-3 height-4 flex-no-shrink margin-right-2" />}
   <span><slot /></span>
 </a>

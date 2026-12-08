@@ -1,5 +1,4 @@
 ---
-import { Image } from 'astro:assets';
 import GitHub from '../../assets/logos/github.jpg';
 import GoogleDrive from '../../assets/logos/google-drive.png';
 import Jira from '../../assets/logos/jira.png';
@@ -20,7 +19,7 @@ import Slack from '../../assets/logos/slack.png';
   <div class="resource-list">
     <div class="resource-item">
       <div class="resource-logo">
-        <Image src={GoogleDrive} alt="Google Drive" height={80} />
+        <img src={GoogleDrive.src} alt="Google Drive" width={Math.round(80 * GoogleDrive.width / GoogleDrive.height)} height={80} />
       </div>
       <div class="resource-link">
         <a href="https://drive.google.com/drive/folders/18UokS037lJ3rHZHkQhnAYgtCTWOpYfsK" target="_blank">BDC Consortium Shared Google Drive</a>
@@ -31,7 +30,7 @@ import Slack from '../../assets/logos/slack.png';
     </div>
     <div class="resource-item">
       <div class="resource-logo">
-        <Image src={Slack} alt="Slack" height={80} />
+        <img src={Slack.src} alt="Slack" width={Math.round(80 * Slack.width / Slack.height)} height={80} />
       </div>
       <div class="resource-link">
         <a href="https://nhlbi-datastage.slack.com/" target="_blank">BDC Slack Workspace</a>
@@ -42,7 +41,7 @@ import Slack from '../../assets/logos/slack.png';
     </div>
     <div class="resource-item">
       <div class="resource-logo">
-        <Image src={Jira} alt="Jira" width={80} />
+        <img src={Jira.src} alt="Jira" width={80} height={Math.round(80 * Jira.height / Jira.width)} />
       </div>
       <div class="resource-link">
         <a href="https://nhlbijira.nhlbi.nih.gov/secure/BrowseProjects.jspa?selectedCategory=all&selectedProjectType=all" target="_blank">BDC Jira Projects</a>
@@ -54,7 +53,7 @@ import Slack from '../../assets/logos/slack.png';
     </div>
     <div class="resource-item">
       <div class="resource-logo">
-        <Image src={GitHub} alt="GitHub" height={80} />
+        <img src={GitHub.src} alt="GitHub" width={Math.round(80 * GitHub.width / GitHub.height)} height={80} />
       </div>
       <div class="resource-link">
         <a href="https://github.com/nhlbidatastage" target="_blank">GitHub</a>
