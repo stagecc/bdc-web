@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
   clearPrefillUrl,
+  EMAIL_PATTERN,
   getDynamicSectionSelectionsFromPrefill,
   getFormPrefillResultFromSearch,
   getFormPrefillValuesFromSearch,
   getPrefillAlertState,
   getPrefillFieldSummaries,
+  getSimplePrefillResultFromSearch,
   getSkippedFormPrefillFieldNamesFromSearch,
+  isValidEmail,
 } from './formPrefill';
 import type { FreshdeskField } from './freshdesk/types';
 import type { CustomObjectField } from './freshdesk/typesCustomObjects';
@@ -40,6 +43,8 @@ const makeCustomObjectField = (
   choices: [],
   ...overrides,
 });
+
+const simplePrefillFields = ['name', 'email'];
 
 describe('getFormPrefillValuesFromSearch', () => {
   it('returns supported Freshdesk text and select values keyed by field name', () => {
@@ -155,6 +160,88 @@ describe('getFormPrefillValuesFromSearch', () => {
       research_area: 'Genomics',
       abstract: 'Longer summary',
     });
+  });
+
+  it('accepts valid Freshdesk requester email prefill', () => {
+    const fields = [
+      makeFreshdeskField({ name: 'requester', type: 'default_requester' }),
+    ];
+
+    expect(
+      getFormPrefillValuesFromSearch(fields, '?requester=user@example.com'),
+    ).toEqual({
+      requester: 'user@example.com',
+    });
+  });
+
+  it('skips invalid Freshdesk requester email prefill', () => {
+    const fields = [
+      makeFreshdeskField({ name: 'requester', type: 'default_requester' }),
+    ];
+
+    expect(
+      getFormPrefillValuesFromSearch(fields, '?requester=not-an-email'),
+    ).toEqual({});
+  });
+});
+
+describe('getSimplePrefillResultFromSearch', () => {
+  it('returns trimmed known values and ignores unknown params', () => {
+    const result = getSimplePrefillResultFromSearch(
+      simplePrefillFields,
+      '?name=%20Jane%20Doe%20&email=jane@example.com&unknown=value',
+    );
+
+    expect(result).toEqual({
+      prefillValues: {
+        name: 'Jane Doe',
+        email: 'jane@example.com',
+      },
+      skippedFieldNames: [],
+    });
+  });
+
+  it('supports caller-provided validators and last-value-wins behavior', () => {
+    const result = getSimplePrefillResultFromSearch(
+      simplePrefillFields,
+      '?name=Jane%20Doe&email=not-an-email&email=jane@example.com',
+      {
+        email: isValidEmail,
+      },
+    );
+
+    expect(result).toEqual({
+      prefillValues: {
+        name: 'Jane Doe',
+        email: 'jane@example.com',
+      },
+      skippedFieldNames: [],
+    });
+  });
+
+  it('reports skipped values when caller-provided validation fails', () => {
+    expect(
+      getSimplePrefillResultFromSearch(
+        simplePrefillFields,
+        '?name=Jane%20Doe&email=not-an-email',
+        {
+          email: isValidEmail,
+        },
+      ),
+    ).toEqual({
+      prefillValues: {
+        name: 'Jane Doe',
+      },
+      skippedFieldNames: ['email'],
+    });
+  });
+});
+
+describe('isValidEmail', () => {
+  it('matches the shared email prefill pattern', () => {
+    expect(isValidEmail('jane@example.com')).toBe(true);
+    expect(isValidEmail('not-an-email')).toBe(false);
+    expect(EMAIL_PATTERN.test('jane@example.com')).toBe(true);
   });
 });
 

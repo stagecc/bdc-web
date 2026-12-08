@@ -1,5 +1,4 @@
 ---
-import { Image } from 'astro:assets';
 import bdcLogo from '../../assets/bdc-logo.svg';
 
 const nav = [
@@ -31,7 +30,7 @@ const isActive = (href: string) =>
 <header class="site-header bg-base-lightest">
   <div class="site-header__inner">
     <a href="/" class="site-header__logo">
-      <Image src={bdcLogo} height="60" alt="BDC3 home" />
+      <img src={bdcLogo.src} width={bdcLogo.width} height={bdcLogo.height} alt="BDC3 home" />
     </a>
 
     <button type="button" class="site-header__menu-btn" aria-controls="site-nav-mobile" aria-expanded="false" aria-label="Open navigation">
