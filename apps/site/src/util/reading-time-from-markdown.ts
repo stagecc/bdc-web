@@ -4,7 +4,7 @@ function normalizeMarkdownToText(markdown?: string) {
   if (!markdown) return '';
 
   return markdown
-    .replace(/^---[\s\S]*?---\n?/m, ' ')
+    .replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, ' ')
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/`([^`]+)`/g, '$1')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
