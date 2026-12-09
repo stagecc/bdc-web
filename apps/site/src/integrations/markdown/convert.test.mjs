@@ -299,6 +299,29 @@ test('exports form YAML with title first, page URL and no form UI or submitted v
   }
 });
 
+test('links only the cloud credits form to its preceding heading ID', () => {
+  const pageUrl = 'https://example.org/help/costs/';
+  for (const id of ['cloud-credit-request-form', 'updated-cloud-credits-section', '']) {
+    const result = convertPage(
+      page(`<h1 id="costs">Costs</h1>
+        <h2 id="${id}">Cloud Credit Request Form</h2>
+        <p>Application guidance</p>
+        <astro-island><form data-analytics-form="Usage Costs/Cloud Credits" data-markdown-form='{"fields":[]}'></form></astro-island>
+        <h2 id="newsletter">Newsletter</h2>
+        <form data-markdown-form='{"fields":[]}'></form>`),
+      { url: pageUrl },
+    );
+    const forms = [...result.matchAll(/```form\n([\s\S]*?)```/g)].map(
+      (block) => load(block[1]),
+    );
+    assert.deepEqual(forms, [
+      { title: 'Cloud Credit Request Form', url: id ? `${pageUrl}#${id}` : pageUrl, fields: [] },
+      { title: 'Newsletter', url: pageUrl, fields: [] },
+    ]);
+    assert.equal(load(result.match(/^---\n([\s\S]*?)\n---\n/)[1]).url, pageUrl);
+  }
+});
+
 test('places optional consent documentation after fields without changing the schema', () => {
   const note = 'The final consent checkbox must be selected on the website.';
   const fields = [
