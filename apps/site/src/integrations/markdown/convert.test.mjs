@@ -301,7 +301,11 @@ test('exports form YAML with title first, page URL and no form UI or submitted v
 
 test('links only the cloud credits form to its preceding heading ID', () => {
   const pageUrl = 'https://example.org/help/costs/';
-  for (const id of ['cloud-credit-request-form', 'updated-cloud-credits-section', '']) {
+  for (const id of [
+    'cloud-credit-request-form',
+    'updated-cloud-credits-section',
+    '',
+  ]) {
     const result = convertPage(
       page(`<h1 id="costs">Costs</h1>
         <h2 id="${id}">Cloud Credit Request Form</h2>
@@ -311,11 +315,15 @@ test('links only the cloud credits form to its preceding heading ID', () => {
         <form data-markdown-form='{"fields":[]}'></form>`),
       { url: pageUrl },
     );
-    const forms = [...result.matchAll(/```form\n([\s\S]*?)```/g)].map(
-      (block) => load(block[1]),
+    const forms = [...result.matchAll(/```form\n([\s\S]*?)```/g)].map((block) =>
+      load(block[1]),
     );
     assert.deepEqual(forms, [
-      { title: 'Cloud Credit Request Form', url: id ? `${pageUrl}#${id}` : pageUrl, fields: [] },
+      {
+        title: 'Cloud Credit Request Form',
+        url: id ? `${pageUrl}#${id}` : pageUrl,
+        fields: [],
+      },
       { title: 'Newsletter', url: pageUrl, fields: [] },
     ]);
     assert.equal(load(result.match(/^---\n([\s\S]*?)\n---\n/)[1]).url, pageUrl);

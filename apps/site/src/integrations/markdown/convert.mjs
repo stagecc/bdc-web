@@ -151,7 +151,8 @@ export function convertPage(html, { url, collections = {} }) {
         const metadata = JSON.parse(element.getAttribute('data-markdown-form'));
         const formUrl = new URL(url);
         if (
-          element.getAttribute('data-analytics-form') === 'Usage Costs/Cloud Credits' &&
+          element.getAttribute('data-analytics-form') ===
+            'Usage Costs/Cloud Credits' &&
           formHeadingId
         ) {
           formUrl.hash = formHeadingId;
@@ -183,9 +184,13 @@ export function convertPage(html, { url, collections = {} }) {
     converter.addRule('formMetadata', {
       filter: (node) => node.hasAttribute?.('data-markdown-form'),
       replacement: (_content, node) => {
-        const { title, description, url: formUrl, fields, note } = JSON.parse(
-          node.getAttribute('data-markdown-form'),
-        );
+        const {
+          title,
+          description,
+          url: formUrl,
+          fields,
+          note,
+        } = JSON.parse(node.getAttribute('data-markdown-form'));
         const yaml = dump(
           { title, description, url: formUrl, fields },
           { lineWidth: -1, noRefs: true },
