@@ -1,7 +1,7 @@
 import { defineMiddleware } from 'astro:middleware';
 import { session } from './lib/auth';
 
-const publicPages = new Set(['/', '/april-2026-meeting', '/_image']);
+const publicPages = new Set(['/', '/_image']);
 const authEndpoints = new Set([
   '/auth/login',
   '/auth/callback',
