@@ -1,0 +1,125 @@
+---
+import Base from "@layouts/Base.astro";
+
+const paths = [
+  {
+    title: "Consortium Resources",
+    links: [
+      { label: "Browse Resources", href: "/consortium-resources" },
+      { label: "Meeting Materials", href: "/consortium-resources/meeting-materials" },
+      { label: "RFCs", href: "/consortium-resources/rfcs" },
+    ],
+  },
+  {
+    title: "Members",
+    links: [
+      { label: "Consortium Directory", href: "/consortium-directory" },
+      { label: "Member Onboarding", href: "/consortium-resources/onboarding-form" },
+      { label: "New Member Form", href: "/consortium-resources/new-member-form-page" },
+    ],
+  },
+  {
+    title: "Tools & Publications",
+    links: [
+      { label: "Monitor Dashboard", href: "/monitor-dashboard" },
+      { label: "Publications", href: "/consortium-resources/publications" },
+      { label: "BDC Branding", href: "/consortium-resources/bdc-branding" },
+    ],
+  },
+];
+---
+
+<Base title="Page Not Found" robots="noindex,follow">
+  <section class="not-found bg-base-lightest border-left-05 border-primary padding-3 tablet:padding-4 margin-y-4" aria-labelledby="not-found-heading">
+    <div>
+      <p class="text-primary text-bold margin-top-0 margin-bottom-1">Error 404</p>
+      <h1 id="not-found-heading" class="margin-top-0">
+        We could not find that page
+      </h1>
+      <p class="usa-intro">The page may have moved, been removed, or the address may be incorrect. Use one of the paths below to get back on track.</p>
+      <div class="not-found__actions">
+        <a class="usa-button not-found__home" href="/">
+          Go to Homepage
+        </a>
+        <a class="usa-button usa-button--outline" href="mailto:bdc3@renci.org">
+          Get Help
+        </a>
+      </div>
+    </div>
+    <div class="not-found__visual" aria-hidden="true">
+      <p class="text-bold text-primary margin-top-0 margin-bottom-1">Route not found</p>
+      <p class="margin-y-0 text-base-dark">Check the address or choose a common path below.</p>
+    </div>
+  </section>
+
+  <section class="padding-bottom-4" aria-labelledby="popular-paths-heading">
+    <h2 id="popular-paths-heading" class="margin-top-0">
+      Popular paths
+    </h2>
+    <ul class="usa-card-group">
+      {paths.map((path) => (
+        <li class="usa-card tablet:grid-col-4">
+          <div class="usa-card__container">
+            <div class="usa-card__header">
+              <h3 class="usa-card__heading text-primary-dark">{path.title}</h3>
+            </div>
+            <div class="usa-card__body">
+              <ul class="usa-list margin-y-0">
+                {path.links.map((link) => (
+                  <li>
+                    <a href={link.href}>{link.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
+    {!Astro.locals.user && <p class="text-base-dark">Member resources require you to log in with your email address.</p>}
+    <p class="margin-bottom-0">
+      Still stuck? Contact <a href="mailto:bdc3@renci.org">bdc3@renci.org</a> for help.
+    </p>
+  </section>
+</Base>
+
+<style lang="scss">
+  @use "@bdc/uswds-theme/src/uswds-init" as core;
+
+  .not-found {
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+  }
+
+  .not-found h1 {
+    color: core.core-color("primary-dark");
+  }
+
+  .not-found__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .not-found__actions a {
+    margin: 0;
+  }
+
+  a.not-found__home {
+    color: core.core-color("white");
+  }
+
+  .not-found__visual {
+    padding: 1.5rem;
+    border: 1px solid core.core-color("base-lighter");
+    border-radius: 0.5rem;
+    background: core.core-color("white");
+  }
+
+  @media (min-width: 64em) {
+    .not-found {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+  }
+</style>

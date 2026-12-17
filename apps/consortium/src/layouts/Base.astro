@@ -5,9 +5,10 @@ import favicon from '../assets/favicon.png';
 
 interface Props {
   title: string;
+  robots?: string;
 }
 
-const { title } = Astro.props;
+const { title, robots } = Astro.props;
 const displayTitle = title.includes('BioData Catalyst')
   ? title
   : `${title} | BioData Catalyst Consortium`;
@@ -20,6 +21,7 @@ const displayTitle = title.includes('BioData Catalyst')
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/png" href={favicon.src} />
     <title>{displayTitle}</title>
+    {robots && <meta name="robots" content={robots} />}
   </head>
   <body class="display-flex flex-column" style="min-height: 100vh;">
     <a class="usa-skipnav" href="#main-content">Skip to main content</a>
