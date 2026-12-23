@@ -16,6 +16,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   if (
     !publicPages.has(path) &&
     !authEndpoints.has(path) &&
+    context.routePattern !== '/404' &&
     !context.locals.user
   ) {
     response = context.redirect(

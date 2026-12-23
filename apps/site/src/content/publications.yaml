@@ -108,18 +108,6 @@
   bdcContribution:
     - "Data Deposition"
 -
-  title: "Social Determinants of Health and Risk of Long COVID in the U.S. RECOVER-Adult Cohort"
-  year: 2025
-  journalName: "Annals of Internal Medicine"
-  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC12352746/
-  status: "Published"
-  researchCommunity:
-    - "RECOVER"
-  researchArea:
-    - "COVID-19"
-  bdcContribution:
-    - "Data Deposition"
--
   title: "Differentiation of Prior SARS-CoV-2 Infection and Postacute Sequelae by Standard Clinical Laboratory Measurements in the RECOVER Cohort"
   year: 2025
   journalName: "Annals of Internal Medicine"
@@ -490,7 +478,7 @@
     - "Genomics"
     - "Heart"
   bdcContribution:
-    - "Standards/Practices"
+    - "Data Analysis/Tool Usage"
 -
   title: "Diverse-Ancestry GWAS of Age-Related Macular Degeneration on 16,108 Examined Cases and 18,038 Controls"
   year: 2025
@@ -567,6 +555,9 @@
   status: "Published"
   researchArea:
     - "Genomics"
+  bdcContribution:
+    - "Data Deposition"
+    - "Data Analysis/Tool Usage"
 -
   title: "LungMAP Portal Ecosystem: Systems-level Exploration of the Lung"
   year: 2024
@@ -937,6 +928,7 @@
     - "Genomics"
   bdcContribution:
     - "Data Deposition"
+    - "Data Analysis/Tool Usage"
 -
   title: "Sequencing of 53,831 diverse genomes from the NHLBI TOPMed Program"
   year: 2021
@@ -1168,16 +1160,6 @@
   bdcContribution:
     - "Data Analysis/Tool Usage"
 -
-  title: "Association of Cardiologist Clinic Visits With Cardiovascular Primary Prevention Outcomes Among People With HIV From Underrepresented Racial and Ethnic Groups in the Southern United States"
-  year: 2025
-  journalName: "Journal of the American Heart Association"
-  url: https://www.ahajournals.org/doi/10.1161/JAHA.124.038462
-  status: "Published"
-  researchArea:
-    - "Heart"
-  bdcContribution:
-    - "Data Deposition"
--
   title: "Recessive genetic contribution to congenital heart disease in 5,424 probands"
   year: 2025
   journalName: "PNAS"
@@ -1194,7 +1176,7 @@
   url: https://journals.physiology.org/doi/full/10.1152/ajplung.00372.2024
   status: "Published"
   researchCommunity:
-    - "Bench2Bassinet"
+    - "Other"
   researchArea:
     - "Lung"
     - "COVID-19"
@@ -1279,7 +1261,7 @@
   researchArea:
     - "COVID-19"
   bdcContribution:
-    - "Data Analysis/Tool Usage"
+    - "Data Deposition"
 -
   title: "Demographic and Clinical Factors Associated With SARS-CoV-2 Spike 1 Antibody Response Among Vaccinated US Adults: the C4R Study"
   year: 2024
@@ -1303,7 +1285,7 @@
   researchArea:
     - "COVID-19"
   bdcContribution:
-    - "Data Analysis/Tool Usage"
+    - "Data Deposition"
 -
   title: "Clinically stable covid-19 patients presenting to acute unscheduled episodic care venues have increased risk of hospitalization: secondary analysis of a randomized control trial"
   year: 2023
@@ -1334,18 +1316,6 @@
     - "TOPMed"
   researchArea:
     - "Genomics"
-  bdcContribution:
-    - "Data Analysis/Tool Usage"
--
-  title: "Preventive effect of vaccination on long COVID in adolescents with SARS-CoV-2 infection"
-  year: 2025
-  journalName: "Vaccine"
-  url: https://www.sciencedirect.com/science/article/pii/S0264410X25012046
-  status: "Published"
-  researchCommunity:
-    - "RECOVER"
-  researchArea:
-    - "COVID-19"
   bdcContribution:
     - "Data Analysis/Tool Usage"
 -
@@ -1602,6 +1572,8 @@
   journalName: "Diabetes Care"
   url: https://doi.org/10.2337/dc25-0142
   status: "Published"
+  researchCommunity:
+    - "TOPMed"
   researchArea:
     - "Blood"
   bdcContribution:
@@ -1665,19 +1637,6 @@
     - "Lung"
   bdcContribution:
     - "Data Analysis/Tool Usage"
--
-  title: "The Circulating Renin-Angiotensin System and Mortality among Patients Hospitalized for COVID-19: A Mechanistic Substudy of the ACTIV-4 Host Tissue Trials"
-  year: 2025
-  journalName: "American Journal of Physiology"
-  url: https://journals.physiology.org/doi/epdf/10.1152/ajplung.00372.2024
-  status: "Published"
-  researchCommunity:
-    - "Bench2Bassinet"
-  researchArea:
-    - "Lung"
-    - "COVID-19"
-  bdcContribution:
-    - "Data Deposition"
 -
   title: "Type 1 diabetes genetic risk score variation across ancestries using whole genome sequencing and array-based approaches"
   year: 2024
@@ -1928,14 +1887,6 @@
     - "Genomics"
   bdcContribution:
     - "Data Analysis/Tool Usage"
--
-  title: "Global perspectives on CYP2D6 associations with primaquine metabolism and Plasmodium vivax radical cure"
-  year: 2022
-  journalName: "Frontiers in Pharmacology"
-  url: https://www.frontiersin.org/articles/10.3389/fphar.2022.752314/full
-  status: "Published"
-  researchArea:
-    - "Blood"
 -
   title: "GAWMerge expands GWAS sample size and diversity by combining array-based genotyping and whole-genome sequencing"
   year: 2022

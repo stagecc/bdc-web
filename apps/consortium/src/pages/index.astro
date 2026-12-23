@@ -4,7 +4,16 @@ import Base from '@layouts/Base.astro';
 
 <Base title="BioData Catalyst Consortium">
   <h1>BioData Catalyst Consortium</h1>
-  <p class="usa-intro">
-    Welcome to the BioData Catalyst Consortium member portal.
-  </p>
+  <p class="usa-intro">Welcome to the BioData Catalyst Consortium member portal.</p>
+  {!Astro.locals.user && (
+    <section class="bg-base-lightest border-left-05 border-primary padding-3 tablet:padding-4 margin-y-4" aria-labelledby="member-login-heading">
+      <h2 id="member-login-heading" class="margin-top-0">
+        Log in to access member resources
+      </h2>
+      <p class="measure-5">Access Consortium Resources, the Consortium Directory, and the Monitor Dashboard by signing in with your email address.</p>
+      <a class="usa-button" href="/auth/login?returnTo=%2Fconsortium-resources">
+        Log in to the member portal
+      </a>
+    </section>
+  )}
 </Base>
