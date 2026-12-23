@@ -64,6 +64,47 @@ function getAuthHeader(): string {
   return `Basic ${btoa(`${FRESHDESK_API_KEY}:X`)}`;
 }
 
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function shouldRetrySchemaFetch(status: number): boolean {
+  return status === 401 || status >= 500;
+}
+
+async function fetchCustomObjectSchemaResponse(
+  schemaId: string | number,
+  maxAttempts: number = 5,
+): Promise<Response> {
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    const response = await fetch(
+      `https://${FRESHDESK_DOMAIN}/api/v2/custom_objects/schemas/${schemaId}`,
+      {
+        headers: {
+          Authorization: getAuthHeader(),
+          'Content-Type': 'application/json',
+        },
+      },
+    );
+
+    if (
+      response.ok ||
+      !shouldRetrySchemaFetch(response.status) ||
+      attempt === maxAttempts
+    ) {
+      return response;
+    }
+
+    await delay(attempt * 300);
+  }
+
+  throw new Error(`Failed to fetch custom object schema ${schemaId}`);
+}
+
+async function getResponseText(response: Response): Promise<string> {
+  return typeof response.text === 'function' ? response.text() : '';
+}
+
 // ---------------------------------------------------------------------------
 // Field filter
 // ---------------------------------------------------------------------------
@@ -115,20 +156,13 @@ function isVisibleField(field: CustomObjectField): boolean {
 export async function getCustomObjectSchema(
   schemaId: string | number,
 ): Promise<CustomObjectFormSchema> {
-  const response = await fetch(
-    `https://${FRESHDESK_DOMAIN}/api/v2/custom_objects/schemas/${schemaId}`,
-    {
-      headers: {
-        Authorization: getAuthHeader(),
-        'Content-Type': 'application/json',
-      },
-    },
-  );
+  const response = await fetchCustomObjectSchemaResponse(schemaId);
 
   if (!response.ok) {
+    const responseText = await getResponseText(response);
     throw new Error(
       `Freshdesk API error fetching custom object schema ${schemaId}: ` +
-        `${response.status} ${response.statusText}`,
+        `${response.status} ${response.statusText}${responseText ? ` - ${responseText}` : ''}`,
     );
   }
 
