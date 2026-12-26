@@ -57,6 +57,27 @@ Notes:
 - The sync script requires `GITBOOK_ALLOW_OVERWRITE=1` to prevent accidental destructive writes.
 - Package scripts set this automatically for normal usage.
 
+## GA4 setup
+
+This app supports a docs-only Google Analytics 4 property that is separate from `apps/site`.
+
+Set the following in `apps/docs/.env`:
+
+- `PUBLIC_DOCS_GA_ID=G-XXXXXXXXXX`
+
+When `PUBLIC_DOCS_GA_ID` is present, the Starlight config injects:
+
+- the GA4 `gtag.js` loader in `<head>`
+- an inline bootstrap script in `<head>` that initializes `window.dataLayer` and `window.gtag`
+- `gtag('config', gaId, ...)` for the docs property only
+
+If `PUBLIC_DOCS_GA_ID` is missing, no GA scripts are loaded for the docs app.
+
+To verify locally after a build:
+
+- run `npm run build --workspace=@bdc/docs`
+- inspect `apps/docs/dist/index.html` for `googletagmanager.com/gtag/js`
+
 ## CI / deployment flow
 
 Workflow: `.github/workflows/docs-gitbook-sync.yml`

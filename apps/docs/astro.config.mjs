@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { unified } from '@astrojs/markdown-remark';
 import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
+import { loadEnv } from 'vite';
 import { sidebar } from './src/config/sidebar.generated.ts';
 
 const rootDir = dirname(fileURLToPath(import.meta.url));
@@ -13,6 +14,12 @@ const externalSidebar = filterSidebarByExistingSlugs(
   rootDir,
 );
 const mergedSidebar = mergeExternalSidebarSections(sidebar, externalSidebar);
+const docsGaId = loadEnv(
+  process.env.NODE_ENV ?? 'production',
+  rootDir,
+  '',
+).PUBLIC_DOCS_GA_ID;
+const docsHead = createDocsHead(docsGaId);
 
 // https://astro.build/config
 export default defineConfig({
@@ -32,6 +39,7 @@ export default defineConfig({
           href: 'https://github.com/stagecc/bdc-web',
         },
       ],
+      head: docsHead,
       customCss: ['./src/styles/custom.scss'],
       disable404Route: true,
       sidebar: mergedSidebar,
@@ -51,6 +59,34 @@ export default defineConfig({
     },
   },
 });
+
+function createDocsHead(gaId) {
+  if (typeof gaId !== 'string' || gaId.length === 0) return [];
+
+  return [
+    {
+      tag: 'script',
+      attrs: {
+        async: true,
+        src: `https://www.googletagmanager.com/gtag/js?id=${gaId}`,
+      },
+    },
+    {
+      tag: 'script',
+      content: [
+        'window.dataLayer = window.dataLayer ?? [];',
+        'window.gtag =',
+        '  window.gtag ||',
+        '  function gtag() {',
+        '    window.dataLayer.push(arguments);',
+        '  };',
+        '',
+        `window.gtag('js', new Date());`,
+        `window.gtag('config', ${JSON.stringify(gaId)}, { cookie_flags: 'SameSite=Lax;Secure' });`,
+      ].join('\n'),
+    },
+  ];
+}
 
 function loadExternalSidebar(filePath) {
   if (!existsSync(filePath)) return [];
